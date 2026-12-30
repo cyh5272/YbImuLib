@@ -1,0 +1,17 @@
+/* rv1103 example only: select buses and pinctrl according to the board schematic. */
+&i2c1 {
+	status = "okay";
+
+	imu@23 {
+		compatible = "yahboom,ybimu-i2c";
+		reg = <0x23>;
+	};
+};
+
+&uart1 {
+	status = "okay";
+
+	imu {
+		compatible = "yahboom,ybimu-uart";
+	};
+};

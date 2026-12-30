@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0
+config YBIMU_CORE
+	tristate
+
+config YBIMU_I2C
+	tristate "YB IMU over I2C"
+	depends on I2C
+	select YBIMU_CORE
+
+config YBIMU_UART
+	tristate "YB IMU over UART"
+	depends on SERIAL_DEV_BUS
+	select YBIMU_CORE
