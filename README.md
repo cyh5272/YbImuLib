@@ -48,12 +48,12 @@ cat "$D/version"
 # 项目根目录，切换工具链前先 clean
 make -C linux/sdk clean
 make -C linux/sdk CROSS_COMPILE=aarch64-linux-gnu-
-# 将 linux/sdk/test_imu 和 calibration 复制到板上，按权限运行
+# 产物位于 build/sdk；将 test_imu 和 calibration 复制到板上，按权限运行
 ./test_imu /dev/ybimu0
 # 仅在需要校准时执行：./calibration /dev/ybimu0 imu
 ```
 
-示例静态链接 SDK。应用包含 [ybimu.h](./linux/sdk/include/ybimu.h)，编译时加 `-Ilinux/sdk/include`，链接时追加 `linux/sdk/libybimu.a` 或 `-Llinux/sdk -lybimu`（动态链接须部署 `libybimu.so`）。见 [读取示例](./linux/examples/test_imu.c) 与 [校准示例](./linux/examples/calibration.c)。本机模拟测试：`make -C linux/sdk clean && make -C linux/sdk CROSS_COMPILE= check`。
+示例静态链接 SDK。应用包含 [ybimu.h](./linux/sdk/include/ybimu.h)，编译时加 `-Ilinux/sdk/include`，链接时追加 `build/sdk/libybimu.a` 或 `-Lbuild/sdk -lybimu`（动态链接须部署 `libybimu.so`）。默认产物集中在 `build/sdk/`，可通过 `OUTPUT_DIR=/其他目录` 覆盖。见 [读取示例](./linux/examples/test_imu.c) 与 [校准示例](./linux/examples/calibration.c)。本机模拟测试：`make -C linux/sdk clean && make -C linux/sdk CROSS_COMPILE= check`。
 
 `ybimu_open` 以读写模式打开并返回 fd。`ybimu_read` 阻塞读取 62 字节，按顺序采集各组而非同步快照；任一组缺失会失败，设备不提供气压时可单独调用 `ybimu_get_euler` 等分组接口。欧拉角单位为度。分组读取和配置使用 [ioctl 协议](./linux/drivers/ybimu_uapi.h)。校准返回设备状态码，其他读写成功返回 0，失败返回 -1 并设置 errno。上报频率仅 UART 支持。未实现异步就绪通知。
 
